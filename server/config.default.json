@@ -1,0 +1,381 @@
+{
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8765,
+    "token": "",
+    "require_token_remote": true
+  },
+  "obs": {
+    "host": "127.0.0.1",
+    "port": 4455,
+    "password": "",
+    "auto_connect": true
+  },
+  "grid": {
+    "columns": 4,
+    "rows": 2
+  },
+  "pages": [
+    {
+      "id": "discord",
+      "name": "Discord",
+      "icon": "chatbubbles-outline",
+      "buttons": [
+        {
+          "id": "dc-mute",
+          "label": "Mute Mic",
+          "icon": "mic-off-outline",
+          "color": "#FF2BD6",
+          "action": "discord_mute",
+          "params": { "keys": "ctrl+shift+m" }
+        },
+        {
+          "id": "dc-deafen",
+          "label": "Ensordecer",
+          "icon": "volume-mute-outline",
+          "color": "#D946EF",
+          "action": "discord_deafen",
+          "params": { "keys": "ctrl+shift+d" }
+        },
+        {
+          "id": "dc-ptt",
+          "label": "Push To Talk",
+          "icon": "mic-outline",
+          "color": "#00F0FF",
+          "action": "discord_ptt",
+          "params": { "keys": "ctrl+shift+p" }
+        },
+        {
+          "id": "dc-switch",
+          "label": "Cambiar Canal",
+          "icon": "search-outline",
+          "color": "#7C3AED",
+          "action": "hotkey",
+          "params": { "keys": "ctrl+k" }
+        },
+        {
+          "id": "dc-prev",
+          "label": "Canal Anterior",
+          "icon": "arrow-back-outline",
+          "color": "#0EA5E9",
+          "action": "hotkey",
+          "params": { "keys": "alt+left" }
+        },
+        {
+          "id": "dc-next",
+          "label": "Canal Siguiente",
+          "icon": "arrow-forward-outline",
+          "color": "#0EA5E9",
+          "action": "hotkey",
+          "params": { "keys": "alt+right" }
+        },
+        {
+          "id": "dc-overlay",
+          "label": "Overlay",
+          "icon": "layers-outline",
+          "color": "#A855F7",
+          "action": "hotkey",
+          "params": { "keys": "shift+`" }
+        },
+        {
+          "id": "dc-gg",
+          "label": "Macro GG",
+          "icon": "chatbubble-ellipses-outline",
+          "color": "#FFB800",
+          "action": "macro",
+          "params": {
+            "steps": [
+              { "type": "text", "value": "¡GG bien jugado!" },
+              { "type": "delay", "ms": 80 },
+              { "type": "hotkey", "value": "enter" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "system",
+      "name": "Sistema",
+      "icon": "hardware-chip-outline",
+      "buttons": [
+        {
+          "id": "sys-cpu",
+          "label": "CPU",
+          "icon": "speedometer-outline",
+          "color": "#00F0FF",
+          "action": "system_cpu",
+          "params": {}
+        },
+        {
+          "id": "sys-ram",
+          "label": "RAM",
+          "icon": "hardware-chip-outline",
+          "color": "#A855F7",
+          "action": "system_ram",
+          "params": {}
+        },
+        {
+          "id": "sys-taskmgr",
+          "label": "Admin Tareas",
+          "icon": "stats-chart-outline",
+          "color": "#0EA5E9",
+          "action": "system_taskmgr",
+          "params": {}
+        },
+        {
+          "id": "sys-shot",
+          "label": "Captura",
+          "icon": "camera-outline",
+          "color": "#39FF14",
+          "action": "hotkey",
+          "params": { "keys": "win+shift+s" }
+        },
+        {
+          "id": "sys-desktop",
+          "label": "Escritorio",
+          "icon": "desktop-outline",
+          "color": "#00F0FF",
+          "action": "hotkey",
+          "params": { "keys": "win+d" }
+        },
+        {
+          "id": "sys-alttab",
+          "label": "Cambiar App",
+          "icon": "swap-horizontal-outline",
+          "color": "#7C3AED",
+          "action": "hotkey",
+          "params": { "keys": "alt+tab" }
+        },
+        {
+          "id": "sys-lock",
+          "label": "Bloquear PC",
+          "icon": "lock-closed-outline",
+          "color": "#FFB800",
+          "action": "system_lock",
+          "params": {}
+        },
+        {
+          "id": "sys-sleep",
+          "label": "Suspender",
+          "icon": "moon-outline",
+          "color": "#FF2B6A",
+          "action": "system_sleep",
+          "params": {}
+        }
+      ]
+    },
+    {
+      "id": "soundboard",
+      "name": "Soundboard",
+      "icon": "musical-notes-outline",
+      "buttons": [
+        {
+          "id": "snd-airhorn",
+          "label": "Airhorn",
+          "icon": "megaphone-outline",
+          "color": "#FF2B6A",
+          "action": "sound_play",
+          "params": { "file": "airhorn.wav", "volume": 90 }
+        },
+        {
+          "id": "snd-laser",
+          "label": "Láser",
+          "icon": "flash-outline",
+          "color": "#00F0FF",
+          "action": "sound_play",
+          "params": { "file": "laser.wav", "volume": 85 }
+        },
+        {
+          "id": "snd-powerup",
+          "label": "Power Up",
+          "icon": "rocket-outline",
+          "color": "#39FF14",
+          "action": "sound_play",
+          "params": { "file": "powerup.wav", "volume": 85 }
+        },
+        {
+          "id": "snd-fail",
+          "label": "Fail",
+          "icon": "sad-outline",
+          "color": "#FFB800",
+          "action": "sound_play",
+          "params": { "file": "fail.wav", "volume": 90 }
+        },
+        {
+          "id": "snd-alert",
+          "label": "Alerta",
+          "icon": "notifications-outline",
+          "color": "#FF2BD6",
+          "action": "sound_play",
+          "params": { "file": "alert.wav", "volume": 85 }
+        },
+        {
+          "id": "snd-glitch",
+          "label": "Glitch",
+          "icon": "pulse-outline",
+          "color": "#A855F7",
+          "action": "sound_play",
+          "params": { "file": "glitch.wav", "volume": 85 }
+        },
+        {
+          "id": "snd-notify",
+          "label": "Cyber Ping",
+          "icon": "radio-outline",
+          "color": "#0EA5E9",
+          "action": "sound_play",
+          "params": { "file": "notify.wav", "volume": 85 }
+        },
+        {
+          "id": "snd-stop",
+          "label": "Detener Todo",
+          "icon": "stop-circle-outline",
+          "color": "#EF4444",
+          "action": "sound_stop_all",
+          "params": {}
+        }
+      ]
+    },
+    {
+      "id": "media",
+      "name": "Audio",
+      "icon": "volume-high-outline",
+      "buttons": [
+        {
+          "id": "btn-prev",
+          "label": "Anterior",
+          "icon": "play-skip-back-outline",
+          "color": "#7C3AED",
+          "action": "media",
+          "params": { "command": "prev" }
+        },
+        {
+          "id": "btn-play",
+          "label": "Play / Pausa",
+          "icon": "play-outline",
+          "color": "#39FF14",
+          "action": "media",
+          "params": { "command": "playpause" }
+        },
+        {
+          "id": "btn-next",
+          "label": "Siguiente",
+          "icon": "play-skip-forward-outline",
+          "color": "#7C3AED",
+          "action": "media",
+          "params": { "command": "next" }
+        },
+        {
+          "id": "btn-vmute",
+          "label": "Silenciar PC",
+          "icon": "volume-mute-outline",
+          "color": "#FF2B6A",
+          "action": "volume_mute",
+          "params": {}
+        },
+        {
+          "id": "btn-vdown",
+          "label": "Vol -10%",
+          "icon": "volume-low-outline",
+          "color": "#00F0FF",
+          "action": "volume_step",
+          "params": { "delta": -10 }
+        },
+        {
+          "id": "btn-vup",
+          "label": "Vol +10%",
+          "icon": "volume-high-outline",
+          "color": "#00F0FF",
+          "action": "volume_step",
+          "params": { "delta": 10 }
+        },
+        {
+          "id": "btn-v50",
+          "label": "Vol 50%",
+          "icon": "volume-medium-outline",
+          "color": "#A855F7",
+          "action": "volume_set",
+          "params": { "level": 50 }
+        },
+        {
+          "id": "btn-stop",
+          "label": "Detener",
+          "icon": "stop-outline",
+          "color": "#FFB800",
+          "action": "media",
+          "params": { "command": "stop" }
+        }
+      ]
+    },
+    {
+      "id": "obs",
+      "name": "OBS",
+      "icon": "videocam-outline",
+      "buttons": [
+        {
+          "id": "btn-obs-main",
+          "label": "Principal",
+          "icon": "tv-outline",
+          "color": "#A855F7",
+          "action": "obs_scene",
+          "params": { "scene": "Principal" }
+        },
+        {
+          "id": "btn-obs-game",
+          "label": "Juego",
+          "icon": "game-controller-outline",
+          "color": "#00F0FF",
+          "action": "obs_scene",
+          "params": { "scene": "Juego" }
+        },
+        {
+          "id": "btn-obs-cam",
+          "label": "Cámara",
+          "icon": "person-circle-outline",
+          "color": "#39FF14",
+          "action": "obs_scene",
+          "params": { "scene": "Cámara" }
+        },
+        {
+          "id": "btn-obs-brb",
+          "label": "En Breve",
+          "icon": "pause-circle-outline",
+          "color": "#64748B",
+          "action": "obs_scene",
+          "params": { "scene": "BRB" }
+        },
+        {
+          "id": "btn-obs-stream",
+          "label": "En Vivo",
+          "icon": "radio-outline",
+          "color": "#FF2B6A",
+          "action": "obs_toggle_stream",
+          "params": {}
+        },
+        {
+          "id": "btn-obs-rec",
+          "label": "Grabar",
+          "icon": "ellipse",
+          "color": "#FF2BD6",
+          "action": "obs_toggle_record",
+          "params": {}
+        },
+        {
+          "id": "btn-obs-mic",
+          "label": "Mic OBS",
+          "icon": "mic-outline",
+          "color": "#FFB800",
+          "action": "obs_toggle_mute",
+          "params": { "input": "Mic/Aux" }
+        },
+        {
+          "id": "btn-obs-desk",
+          "label": "Audio PC",
+          "icon": "headset-outline",
+          "color": "#0EA5E9",
+          "action": "obs_toggle_mute",
+          "params": { "input": "Audio del escritorio" }
+        }
+      ]
+    }
+  ]
+}

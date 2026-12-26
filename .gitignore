@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+server/config.json
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+.DS_Store

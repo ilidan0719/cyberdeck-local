@@ -1,0 +1,69 @@
+# CyberDeck // Stream Deck Local (Windows + Android / iOS)
+
+Convierte tu celular o tablet en un **Stream Deck Cyberpunk / Neón** con cuadrícula **4×2** para controlar tu PC con **Windows** por Wi-Fi local.
+
+## ¿Qué incluye?
+
+- **Estilo visual Cyberpunk / Neón** en PC y celular (negro profundo `#06070D`, cian `#00F0FF`, fucsia `#FF2BD6`, violeta `#A855F7` y verde ácido `#39FF14`).
+- **5 páginas listas (4×2 = 8 botones por página)**:
+  1. **Discord:** Mute Mic, Ensordecer, **Push-to-Talk real (mantener presionado)**, Cambiar Canal (`Ctrl+K`), Canal Anterior/Siguiente (`Alt+←`/`→`), Overlay y Macro GG.
+  2. **Sistema:** **Monitor CPU en vivo**, **Monitor RAM en vivo**, Administrador de Tareas, Captura (`Win+Shift+S`), Escritorio (`Win+D`), Cambiar App (`Alt+Tab`), **Bloquear PC** y **Suspender PC**.
+  3. **Soundboard:** 7 efectos WAV integrados listos para probar (`airhorn.wav`, `laser.wav`, `powerup.wav`, `fail.wav`, `alert.wav`, `glitch.wav`, `notify.wav`) + **Detener Todo**. Puedes subir tus propios `.mp3`, `.wav` u `.ogg` desde el panel PC!
+  4. **Audio:** Play/Pausa, Anterior, Siguiente, Detener, Silenciar PC, Vol -10%, Vol +10%, Vol 50% y **barra de volumen maestro en tiempo real**.
+  5. **OBS Studio:** Escenas, En Vivo, Grabar, Mute Mic/Audio PC con indicadores **LIVE / REC** en vivo.
+- **Servidor Windows (`server/`)** con FastAPI + WebSockets + QR de emparejamiento + PIN de 6 dígitos + `psutil` + `pygame` + `pycaw` + `obsws-python`.
+- **App móvil nativa Android / iOS (`mobile/`)** con React Native + Expo (TypeScript): escáner QR, vibración háptica, pantalla siempre encendida, Push-to-Talk por mantener presionado, telemetría CPU/RAM y editor integrado.
+
+---
+
+## 1. Iniciar el servidor en tu PC Windows
+
+1. Instala **Python 3.10 o superior** (marca *"Add Python to PATH"*).
+2. Haz doble clic en **`start_windows.bat`**.
+3. Se instalarán las dependencias automáticamente y se abrirá `http://localhost:8765` con el **código QR**, monitor CPU/RAM, gestor de Soundboard y editor visual.
+4. Si el **Firewall de Windows** te pregunta, permite el acceso en **Redes privadas**.
+
+---
+
+## 2. Configurar atajos globales en Discord
+
+En Discord ve a **Ajustes de usuario → Atajos de teclado** y agrega los mismos atajos configurados en el deck (o cámbialos en el editor visual del panel PC):
+
+| Acción | Atajo por defecto |
+| --- | --- |
+| Silenciar (Toggle Mute) | `Ctrl + Shift + M` |
+| Ensordecer (Toggle Deafen) | `Ctrl + Shift + D` |
+| Pulsar para hablar (PTT) | `Ctrl + Shift + P` |
+
+---
+
+## 3. Soundboard (MP3 / WAV / OGG)
+
+- Al iniciar el servidor se crea la carpeta `server/sounds/` con **7 efectos de prueba** ya generados.
+- Desde el panel web de tu PC (`http://localhost:8765` → sección **Soundboard**), puedes **subir tus propios archivos `.mp3`, `.wav` o `.ogg`**, probarlos o eliminarlos.
+- También puedes copiar archivos directamente dentro de `server/sounds/`.
+
+---
+
+## 4. Configurar OBS Studio (opcional)
+
+1. Abre **OBS Studio 28+**.
+2. Ve a **Herramientas → Ajustes del servidor WebSocket**.
+3. Marca **Habilitar servidor WebSocket** (puerto `4455`).
+4. Si usas contraseña, ingrésala en el panel PC → **OBS Studio** y pulsa **Guardar y conectar**.
+
+---
+
+## 5. Ejecutar la app móvil en Android o iOS
+
+1. Instala **Expo Go** en tu celular (Google Play / App Store).
+2. En una terminal dentro de `mobile/`:
+   ```bash
+   npm install
+   npx expo start
+   ```
+3. Conecta tu celular y tu PC a la **misma red Wi-Fi**.
+4. Abre el proyecto en **Expo Go** y toca **ESCANEAR CÓDIGO QR** apuntando al panel `http://localhost:8765`.
+5. Gira el celular en horizontal para usar el modo **4×2 exacto**.
+
+> Para generar APK/IPA instalable puedes usar [EAS Build](https://docs.expo.dev/build/introduction/).
