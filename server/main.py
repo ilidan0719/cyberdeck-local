@@ -41,9 +41,27 @@ logging.basicConfig(
 )
 logger = logging.getLogger("streamdeck")
 
-BASE_DIR = Path(__file__).resolve().parent
-WEB_DIR = BASE_DIR / "web"
-SOUNDS_DIR = BASE_DIR / "sounds"
+import shutil
+import threading
+import webbrowser
+from paths import get_bundle_dir, get_data_dir, is_frozen
+
+BUNDLE_DIR = get_bundle_dir()
+DATA_DIR = get_data_dir()
+WEB_DIR = BUNDLE_DIR / "web"
+SOUNDS_DIR = DATA_DIR / "sounds"
+
+# Si se ejecuta como .exe, copiar los sonidos demo empaquetados a la carpeta escribible
+if is_frozen():
+    _bundled_sounds = BUNDLE_DIR / "sounds"
+    SOUNDS_DIR.mkdir(parents=True, exist_ok=True)
+    if _bundled_sounds.exists():
+        for _f in _bundled_sounds.iterdir():
+            if _f.is_file() and not (SOUNDS_DIR / _f.name).exists():
+                try:
+                    shutil.copy2(_f, SOUNDS_DIR / _f.name)
+                except Exception:
+                    pass
 
 store = ConfigStore()
 keyboard_ctrl = KeyboardController()
@@ -615,9 +633,19 @@ async def websocket_endpoint(ws: WebSocket, token: str | None = Query(default=No
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(
-        "main:app",
-        host=store.config.server.host,
-        port=store.config.server.port,
-        reload=False,
-    )
+    if is_frozen():
+        url = f"http://localhost:{store.config.server.port}"
+        threading.Timer(1.5, lambda: webbrowser.open(url)).start()
+
+    try:
+        uvicorn.run(
+            app,
+            host=store.config.server.host,
+            port=store.config.server.port,
+            reload=False,
+        )
+    except Exception as exc:
+        print(f"\n[ERROR] No se pudo iniciar CyberDeck Local: {exc}")
+        if is_frozen():
+            input("\nPresiona Enter para cerrar...")
+        raise

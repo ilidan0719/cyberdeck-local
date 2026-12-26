@@ -16,12 +16,15 @@ Convierte tu celular o tablet en un **Stream Deck Cyberpunk / Neón** con cuadr�
 
 ---
 
-## 1. Iniciar el servidor en tu PC Windows
+## 1. Instalar en Windows (SIN necesitar Python)
 
-1. Instala **Python 3.10 o superior** (marca *"Add Python to PATH"*).
-2. Haz doble clic en **`start_windows.bat`**.
-3. Se instalarán las dependencias automáticamente y se abrirá `http://localhost:8765` con el **código QR**, monitor CPU/RAM, gestor de Soundboard y editor visual.
-4. Si el **Firewall de Windows** te pregunta, permite el acceso en **Redes privadas**.
+1. Ve a la sección **[Releases](https://github.com/ilidan0719/cyberdeck-local/releases/latest)** en GitHub.
+2. Descarga **`CyberDeck-Local-Setup.exe`** (instalador clásico *Siguiente → Siguiente → Instalar*, con icono de escritorio, regla opcional de Firewall para el puerto `8765`, inicio con Windows y desinstalador).
+   - También hay **`CyberDeck-Local-Portable-win64.zip`** si prefieres no instalar nada.
+3. Abre **CyberDeck Local** — se abrirá automáticamente el panel web con tu **código QR** en `http://localhost:8765`.
+   - Tu configuración (`config.json`) y audios del Soundboard se guardan en `%LOCALAPPDATA%\CyberDeckLocal`.
+
+> **Modo desarrollador (opcional con Python):** si prefieres correr desde código fuente, instala Python 3.10–3.12 (marcando *"Add Python to PATH"*) y abre `start_windows.bat`.
 
 ---
 

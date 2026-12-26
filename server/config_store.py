@@ -9,9 +9,12 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-BASE_DIR = Path(__file__).resolve().parent
-CONFIG_PATH = BASE_DIR / "config.json"
-DEFAULT_CONFIG_PATH = BASE_DIR / "config.default.json"
+from paths import get_bundle_dir, get_data_dir
+
+BUNDLE_DIR = get_bundle_dir()
+DATA_DIR = get_data_dir()
+CONFIG_PATH = DATA_DIR / "config.json"
+DEFAULT_CONFIG_PATH = BUNDLE_DIR / "config.default.json"
 
 
 class ServerSettings(BaseModel):

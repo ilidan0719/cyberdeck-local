@@ -1,0 +1,124 @@
+name: Build Windows Installer (.exe)
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: server/requirements.txt
+
+      - name: Install dependencies + PyInstaller
+        working-directory: server
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Generate Windows icon (.ico)
+        run: python installer/make_icon.py
+
+      - name: Build standalone executable with PyInstaller
+        working-directory: server
+        run: |
+          pyinstaller --noconfirm --clean ^
+            --name CyberDeckLocal ^
+            --icon ..\installer\cyberdeck.ico ^
+            --onedir ^
+            --console ^
+            --add-data "web;web" ^
+            --add-data "config.default.json;." ^
+            --add-data "sounds;sounds" ^
+            --hidden-import uvicorn.logging ^
+            --hidden-import uvicorn.loops ^
+            --hidden-import uvicorn.loops.auto ^
+            --hidden-import uvicorn.protocols ^
+            --hidden-import uvicorn.protocols.http ^
+            --hidden-import uvicorn.protocols.http.auto ^
+            --hidden-import uvicorn.protocols.websockets ^
+            --hidden-import uvicorn.protocols.websockets.auto ^
+            --hidden-import uvicorn.lifespan ^
+            --hidden-import uvicorn.lifespan.on ^
+            --hidden-import websockets ^
+            --hidden-import python_multipart ^
+            --hidden-import multipart ^
+            --hidden-import obsws_python ^
+            --hidden-import pycaw ^
+            --hidden-import pycaw.pycaw ^
+            --hidden-import comtypes ^
+            --hidden-import comtypes.stream ^
+            --hidden-import pynput.keyboard._win32 ^
+            --hidden-import pynput.mouse._win32 ^
+            --hidden-import psutil ^
+            --hidden-import pygame ^
+            --collect-all qrcode ^
+            --collect-all pygame ^
+            main.py
+        shell: cmd
+
+      - name: Create portable ZIP (sin instalador)
+        run: |
+          New-Item -ItemType Directory -Force -Path "installer\dist" | Out-Null
+          Compress-Archive -Path "server\dist\CyberDeckLocal\*" -DestinationPath "installer\dist\CyberDeck-Local-Portable-win64.zip" -Force
+        shell: pwsh
+
+      - name: Ensure Inno Setup is installed
+        run: |
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
+          if (-not $iscc) {
+            if (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe") {
+              echo "ISCC_PATH=C:\Program Files (x86)\Inno Setup 6\ISCC.exe" >> $env:GITHUB_ENV
+            } else {
+              choco install innosetup -y --no-progress
+              echo "ISCC_PATH=C:\Program Files (x86)\Inno Setup 6\ISCC.exe" >> $env:GITHUB_ENV
+            }
+          } else {
+            echo "ISCC_PATH=$($iscc.Source)" >> $env:GITHUB_ENV
+          }
+        shell: pwsh
+
+      - name: Build Windows Installer (CyberDeck-Local-Setup.exe)
+        run: |
+          & "$env:ISCC_PATH" "installer\CyberDeckLocal.iss"
+        shell: pwsh
+
+      - name: Upload Installer and Portable ZIP as Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: CyberDeck-Local-Windows
+          path: |
+            installer/dist/CyberDeck-Local-Setup.exe
+            installer/dist/CyberDeck-Local-Portable-win64.zip
+
+      - name: Publish GitHub Release (latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.0.0
+          name: "CyberDeck Local v2.0.0 (Instalador Windows)"
+          body: |
+            ## Descarga directa (NO requiere instalar Python)
+
+            - **`CyberDeck-Local-Setup.exe`** — Instalador clásico de Windows (*Siguiente → Siguiente → Instalar*). Crea acceso directo, permite abrir el puerto 8765 en el Firewall y trae desinstalador.
+            - **`CyberDeck-Local-Portable-win64.zip`** — Versión portable (extraer y abrir `CyberDeckLocal.exe`).
+
+            Tus configuraciones y audios del Soundboard se guardan en `%LOCALAPPDATA%\CyberDeckLocal`.
+          files: |
+            installer/dist/CyberDeck-Local-Setup.exe
+            installer/dist/CyberDeck-Local-Portable-win64.zip
+          prerelease: false
+          make_latest: "true"
