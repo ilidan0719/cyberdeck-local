@@ -16,15 +16,22 @@ Convierte tu celular o tablet en un **Stream Deck Cyberpunk / Neón** con cuadr�
 
 ---
 
-## 1. Instalar en Windows (SIN necesitar Python)
+## 1. Instalar en Windows (App nativa, SIN Python y SIN navegador)
 
 1. Ve a la sección **[Releases](https://github.com/ilidan0719/cyberdeck-local/releases/latest)** en GitHub.
 2. Descarga **`CyberDeck-Local-Setup.exe`** (instalador clásico *Siguiente → Siguiente → Instalar*, con icono de escritorio, regla opcional de Firewall para el puerto `8765`, inicio con Windows y desinstalador).
    - También hay **`CyberDeck-Local-Portable-win64.zip`** si prefieres no instalar nada.
-3. Abre **CyberDeck Local** — se abrirá automáticamente el panel web con tu **código QR** en `http://localhost:8765`.
-   - Tu configuración (`config.json`) y audios del Soundboard se guardan en `%LOCALAPPDATA%\CyberDeckLocal`.
+3. Abre **CyberDeck Local** — se abre en su **propia ventana de escritorio** (WebView2, sin consola y sin navegador) con ícono en la bandeja del sistema, **código QR**, monitor CPU/RAM, Soundboard y editor visual.
+   - Tu configuración (`config.json`), registro (`cyberdeck.log`) y audios del Soundboard se guardan en `%LOCALAPPDATA%\CyberDeckLocal`.
 
-> **Modo desarrollador (opcional con Python):** si prefieres correr desde código fuente, instala Python 3.10–3.12 (marcando *"Add Python to PATH"*) y abre `start_windows.bat`.
+## 1b. Instalar la App Móvil Android (SIN Expo Go)
+
+1. En tu celular Android, descarga **`CyberDeck-Local-Android.apk`** desde **[Releases](https://github.com/ilidan0719/cyberdeck-local/releases/latest)**.
+2. Ábrelo e instálalo (si Android lo pide, autoriza *"Instalar apps desconocidas"* para tu navegador).
+3. Con la PC y el celular en la misma red Wi-Fi, abre **CyberDeck Local** en el celular, toca **ESCANEAR CÓDIGO QR** y apunta al QR de la ventana de tu PC.
+
+> **iOS:** Apple exige firma de desarrollador para instalar `.ipa` independientes fuera de App Store/TestFlight, pero la app iOS sigue lista en `mobile/` para correr con Expo Go o compilarse vía EAS Build.
+> **Modo desarrollador (opcional con Python):** instala Python 3.10–3.12 (marcando *"Add Python to PATH"*) y abre `start_windows.bat`.
 
 ---
 

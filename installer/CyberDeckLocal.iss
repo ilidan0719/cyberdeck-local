@@ -1,6 +1,6 @@
 ; Instalador de Windows para CyberDeck Local (Inno Setup 6)
 #define MyAppName "CyberDeck Local"
-#define MyAppVersion "2.0.0"
+#define MyAppVersion "2.1.0"
 #define MyAppPublisher "ilidan0719"
 #define MyAppURL "https://github.com/ilidan0719/cyberdeck-local"
 #define MyAppExeName "CyberDeckLocal.exe"

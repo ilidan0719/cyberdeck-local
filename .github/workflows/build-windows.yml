@@ -1,4 +1,4 @@
-name: Build Windows Installer (.exe)
+name: Build Apps (Windows .exe + Android .apk)
 
 on:
   push:
@@ -12,7 +12,6 @@ permissions:
 jobs:
   build-windows:
     runs-on: windows-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,20 +29,21 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller
 
-      - name: Generate Windows icon (.ico)
+      - name: Ensure Windows icon (.ico)
         run: python installer/make_icon.py
 
-      - name: Build standalone executable with PyInstaller
+      - name: Build native desktop executable with PyInstaller (no console / no browser)
         working-directory: server
         run: |
           pyinstaller --noconfirm --clean ^
             --name CyberDeckLocal ^
             --icon ..\installer\cyberdeck.ico ^
             --onedir ^
-            --console ^
+            --windowed ^
             --add-data "web;web" ^
             --add-data "config.default.json;." ^
             --add-data "sounds;sounds" ^
+            --add-data "..\installer\cyberdeck.ico;." ^
             --hidden-import uvicorn.logging ^
             --hidden-import uvicorn.loops ^
             --hidden-import uvicorn.loops.auto ^
@@ -66,9 +66,15 @@ jobs:
             --hidden-import pynput.mouse._win32 ^
             --hidden-import psutil ^
             --hidden-import pygame ^
+            --hidden-import pystray ^
+            --hidden-import pystray._win32 ^
+            --hidden-import clr ^
+            --hidden-import pythonnet ^
+            --hidden-import clr_loader ^
+            --collect-all webview ^
             --collect-all qrcode ^
             --collect-all pygame ^
-            main.py
+            desktop_app.py
         shell: cmd
 
       - name: Create portable ZIP (sin instalador)
@@ -97,28 +103,104 @@ jobs:
           & "$env:ISCC_PATH" "installer\CyberDeckLocal.iss"
         shell: pwsh
 
-      - name: Upload Installer and Portable ZIP as Artifacts
+      - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: CyberDeck-Local-Windows
+          name: windows-builds
           path: |
             installer/dist/CyberDeck-Local-Setup.exe
             installer/dist/CyberDeck-Local-Portable-win64.zip
 
-      - name: Publish GitHub Release (latest)
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm install --no-audit --no-fund
+
+      - name: Verify TypeScript
+        working-directory: mobile
+        run: npm run typecheck
+
+      - name: Generate native Android project (Expo Prebuild)
+        working-directory: mobile
+        run: npx expo prebuild --platform android --non-interactive
+
+      - name: Ensure Gradle wrapper executable & build release APK (unsigned -> debug-signed for direct install)
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Prepare APK artifact
+        run: |
+          mkdir -p release-android
+          APK_PATH=$(find mobile/android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          echo "Found APK: $APK_PATH"
+          cp "$APK_PATH" release-android/CyberDeck-Local-Android.apk
+          ls -lh release-android/CyberDeck-Local-Android.apk
+
+      - name: Upload Android artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build
+          path: release-android/CyberDeck-Local-Android.apk
+
+  release:
+    needs: [ build-windows, build-android ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Windows artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-builds
+          path: release-assets
+
+      - name: Download Android artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: android-build
+          path: release-assets
+
+      - name: List release assets
+        run: ls -lh release-assets
+
+      - name: Publish GitHub Release v2.1.0 (latest)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.0.0
-          name: "CyberDeck Local v2.0.0 (Instalador Windows)"
+          tag_name: v2.1.0
+          name: "CyberDeck Local v2.1.0 (App Windows nativa + APK Android)"
           body: |
-            ## Descarga directa (NO requiere instalar Python)
+            ## Descargas directas (SIN Python, SIN navegador y SIN Expo Go)
 
-            - **`CyberDeck-Local-Setup.exe`** — Instalador clásico de Windows (*Siguiente → Siguiente → Instalar*). Crea acceso directo, permite abrir el puerto 8765 en el Firewall y trae desinstalador.
-            - **`CyberDeck-Local-Portable-win64.zip`** — Versión portable (extraer y abrir `CyberDeckLocal.exe`).
+            - **`CyberDeck-Local-Setup.exe`** — Instalador de Windows con **app de escritorio nativa** (ventana propia con WebView2, sin consola negra y con ícono en la bandeja del sistema).
+            - **`CyberDeck-Local-Portable-win64.zip`** — Versión portable Windows (extraer y abrir `CyberDeckLocal.exe`).
+            - **`CyberDeck-Local-Android.apk`** — App nativa **Android independiente** (instálala directo en tu celular; NO necesitas Expo Go).
 
-            Tus configuraciones y audios del Soundboard se guardan en `%LOCALAPPDATA%\CyberDeckLocal`.
+            ### Cómo usar
+            1. Instala y abre **`CyberDeck Local`** en tu PC Windows (se abre en su propia ventana con el código QR).
+            2. Instala **`CyberDeck-Local-Android.apk`** en tu celular Android (permite *"instalar apps desconocidas"* si Android pregunta).
+            3. Con ambos en el mismo Wi-Fi, abre la app del celular y escanea el QR de la ventana de tu PC.
+
+            > Tus ajustes (`config.json`), logs (`cyberdeck.log`) y audios del Soundboard se guardan en `%LOCALAPPDATA%\CyberDeckLocal`.
+            > *Nota iOS:* Apple no permite instalar `.ipa` directos sin firma de desarrollador ($99/año), pero el código Expo para iOS sigue disponible en la carpeta `mobile/`.
           files: |
-            installer/dist/CyberDeck-Local-Setup.exe
-            installer/dist/CyberDeck-Local-Portable-win64.zip
+            release-assets/CyberDeck-Local-Setup.exe
+            release-assets/CyberDeck-Local-Portable-win64.zip
+            release-assets/CyberDeck-Local-Android.apk
           prerelease: false
           make_latest: "true"

@@ -643,6 +643,7 @@ if __name__ == "__main__":
             host=store.config.server.host,
             port=store.config.server.port,
             reload=False,
+            use_colors=not is_frozen(),
         )
     except Exception as exc:
         print(f"\n[ERROR] No se pudo iniciar CyberDeck Local: {exc}")
